@@ -18,6 +18,7 @@ add_executable(
   test_timing_graph_builder.cpp
   test_topo_sort.cpp
   test_arrival_time.cpp
+  test_required_time.cpp
 )
 
 target_link_libraries(
