@@ -14,6 +14,7 @@ add_executable(
   sta_engine_tests
   test_placeholder.cpp
   test_techlib_parser.cpp
+  test_netlist_parser.cpp
 )
 
 target_link_libraries(

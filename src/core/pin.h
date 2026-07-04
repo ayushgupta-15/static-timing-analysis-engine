@@ -5,6 +5,7 @@ namespace sta {
 
 class Gate;
 class Node;
+class Net;
 
 class Pin {
 public:
@@ -26,11 +27,15 @@ public:
     void set_node(Node* node) { node_ = node; }
     Node* get_node() const { return node_; }
 
+    void set_net(Net* net) { net_ = net; }
+    Net* get_net() const { return net_; }
+
 private:
     std::string name_;
     Direction direction_;
     Gate* gate_{nullptr};
     Node* node_{nullptr};
+    Net* net_{nullptr};
 };
 
 } // namespace sta
