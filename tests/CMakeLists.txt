@@ -15,6 +15,7 @@ add_executable(
   test_placeholder.cpp
   test_techlib_parser.cpp
   test_netlist_parser.cpp
+  test_timing_graph_builder.cpp
 )
 
 target_link_libraries(

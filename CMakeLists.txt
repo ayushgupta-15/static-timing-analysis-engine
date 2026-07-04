@@ -19,6 +19,7 @@ set(STA_SOURCES
     src/core/gate.cpp
     src/core/circuit.cpp
     src/core/timing_graph.cpp
+    src/core/timing_graph_builder.cpp
     src/delay/delay_model.cpp
     src/parser/techlib_parser.cpp
     src/parser/netlist_parser.cpp
