@@ -26,6 +26,9 @@ set(STA_SOURCES
     src/analysis/topo_sort.cpp
     src/analysis/arrival_time.cpp
     src/analysis/required_time.cpp
+    src/analysis/timing_analysis.cpp
+    src/analysis/setup_analysis.cpp
+    src/output/report_writer.cpp
 )
 
 include(FetchContent)

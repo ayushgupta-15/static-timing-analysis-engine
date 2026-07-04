@@ -1,0 +1,105 @@
+#include "report_writer.h"
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+
+namespace sta {
+
+void ReportWriter::write_timing_report(const TimingAnalysis& analysis, const std::string& filepath) {
+    std::ofstream out(filepath);
+    if (!out.is_open()) return;
+
+    const auto& path = analysis.get_critical_path();
+    double worst_slack = path.empty() ? 0.0 : path.back()->get_slack();
+    double crit_delay = path.empty() ? 0.0 : path.back()->get_arrival_time();
+
+    out << "====================================\n";
+    out << "Timing Report\n";
+    out << "====================================\n\n";
+    
+    out << "Clock Period          : " << std::fixed << std::setprecision(3) << analysis.get_clock_period() << " ns\n";
+    out << "Worst Slack           : " << std::fixed << std::setprecision(3) << worst_slack << " ns\n";
+    out << "Critical Path Delay   : " << std::fixed << std::setprecision(3) << crit_delay << " ns\n\n";
+
+    out << "------------------------------------\n";
+    out << "Critical Path\n";
+    out << "------------------------------------\n";
+    
+    for (size_t i = 0; i < path.size(); ++i) {
+        out << path[i]->get_name();
+        if (i < path.size() - 1) {
+            out << "\n  |\n  V\n";
+        }
+    }
+    out << "\n\n";
+
+    out << "------------------------------------\n";
+    out << "Slack Summary\n";
+    out << "------------------------------------\n";
+    out << std::left << std::setw(20) << "Node" 
+        << std::setw(10) << "AT" 
+        << std::setw(10) << "RT" 
+        << std::setw(10) << "Slack" << "\n";
+    out << "--------------------------------------------------\n";
+
+    for (const auto& node_ptr : analysis.get_timing_graph()->get_nodes()) {
+        Node* node = node_ptr.get();
+        out << std::left << std::setw(20) << node->get_name()
+            << std::fixed << std::setprecision(3)
+            << std::setw(10) << node->get_arrival_time()
+            << std::setw(10) << node->get_required_time()
+            << std::setw(10) << node->get_slack() << "\n";
+    }
+
+    out.close();
+}
+
+void ReportWriter::write_timing_csv(const TimingAnalysis& analysis, const std::string& filepath) {
+    std::ofstream out(filepath);
+    if (!out.is_open()) return;
+
+    out << "Node,AT,RT,Slack\n";
+    for (const auto& node_ptr : analysis.get_timing_graph()->get_nodes()) {
+        Node* node = node_ptr.get();
+        out << node->get_name() << ","
+            << std::fixed << std::setprecision(3)
+            << node->get_arrival_time() << ","
+            << node->get_required_time() << ","
+            << node->get_slack() << "\n";
+    }
+    out.close();
+}
+
+void ReportWriter::write_critical_path_csv(const TimingAnalysis& analysis, const std::string& filepath) {
+    std::ofstream out(filepath);
+    if (!out.is_open()) return;
+
+    out << "Node,AT,RT,Slack\n";
+    for (Node* node : analysis.get_critical_path()) {
+        out << node->get_name() << ","
+            << std::fixed << std::setprecision(3)
+            << node->get_arrival_time() << ","
+            << node->get_required_time() << ","
+            << node->get_slack() << "\n";
+    }
+    out.close();
+}
+
+void ReportWriter::write_summary(const TimingAnalysis& analysis, const std::string& filepath) {
+    std::ofstream out(filepath);
+    if (!out.is_open()) return;
+
+    const auto& path = analysis.get_critical_path();
+    double worst_slack = path.empty() ? 0.0 : path.back()->get_slack();
+    
+    out << "STA Summary\n";
+    out << "Worst Slack: " << std::fixed << std::setprecision(3) << worst_slack << " ns\n";
+    if (worst_slack >= 0) {
+        out << "Status: MET\n";
+    } else {
+        out << "Status: VIOLATED\n";
+    }
+    out.close();
+}
+
+} // namespace sta
