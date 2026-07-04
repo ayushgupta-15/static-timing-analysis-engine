@@ -102,4 +102,42 @@ void ReportWriter::write_summary(const TimingAnalysis& analysis, const std::stri
     out.close();
 }
 
+void ReportWriter::write_dot_graph(const TimingAnalysis& analysis, const std::string& filepath) {
+    std::ofstream out(filepath);
+    if (!out.is_open()) return;
+    
+    out << "digraph TimingGraph {\n";
+    out << "  rankdir=LR;\n";
+    
+    for (const auto& node_ptr : analysis.get_timing_graph()->get_nodes()) {
+        Node* node = node_ptr.get();
+        std::string name = node->get_name();
+        out << "  \"" << name << "\" [label=\"" << name << "\\nAT: " << std::fixed << std::setprecision(2) << node->get_arrival_time() << "\\nRT: " << node->get_required_time() << "\"];\n";
+    }
+    
+    for (const auto& edge_ptr : analysis.get_timing_graph()->get_edges()) {
+        Edge* edge = edge_ptr.get();
+        std::string from = edge->get_from()->get_name();
+        std::string to = edge->get_to()->get_name();
+        
+        bool is_critical = false;
+        const auto& path = analysis.get_critical_path();
+        for (size_t i = 0; i + 1 < path.size(); ++i) {
+            if (path[i] == edge->get_from() && path[i+1] == edge->get_to()) {
+                is_critical = true;
+                break;
+            }
+        }
+        
+        if (is_critical) {
+            out << "  \"" << from << "\" -> \"" << to << "\" [color=\"red\", penwidth=2.0];\n";
+        } else {
+            out << "  \"" << from << "\" -> \"" << to << "\";\n";
+        }
+    }
+    
+    out << "}\n";
+    out.close();
+}
+
 } // namespace sta
