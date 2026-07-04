@@ -1,0 +1,7 @@
+{
+  "INV": { "delay": 0.05 },
+  "NAND2": { "delay": 0.12 },
+  "NOR2": { "delay": 0.15 },
+  "MUX2": { "delay": 0.20 },
+  "DFF": { "delay": 0.0 }
+}
