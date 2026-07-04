@@ -11,8 +11,22 @@ add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 # Include directories
 include_directories(src)
 
+# Source files
+set(STA_SOURCES
+    src/core/node.cpp
+    src/core/edge.cpp
+    src/core/pin.cpp
+    src/core/gate.cpp
+    src/core/timing_graph.cpp
+    src/delay/delay_model.cpp
+)
+
+# Library
+add_library(sta_lib ${STA_SOURCES})
+
 # Main executable
 add_executable(sta_engine src/main.cpp)
+target_link_libraries(sta_engine sta_lib)
 
 # Testing
 enable_testing()

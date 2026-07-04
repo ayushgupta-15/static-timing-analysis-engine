@@ -17,6 +17,7 @@ add_executable(
 
 target_link_libraries(
   sta_engine_tests
+  sta_lib
   GTest::gtest_main
 )
 
