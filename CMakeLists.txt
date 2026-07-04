@@ -24,6 +24,7 @@ set(STA_SOURCES
     src/parser/techlib_parser.cpp
     src/parser/netlist_parser.cpp
     src/analysis/topo_sort.cpp
+    src/analysis/arrival_time.cpp
 )
 
 include(FetchContent)
