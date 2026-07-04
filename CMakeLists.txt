@@ -19,10 +19,16 @@ set(STA_SOURCES
     src/core/gate.cpp
     src/core/timing_graph.cpp
     src/delay/delay_model.cpp
+    src/parser/techlib_parser.cpp
 )
+
+include(FetchContent)
+FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
+FetchContent_MakeAvailable(json)
 
 # Library
 add_library(sta_lib ${STA_SOURCES})
+target_link_libraries(sta_lib PUBLIC nlohmann_json::nlohmann_json)
 
 # Main executable
 add_executable(sta_engine src/main.cpp)

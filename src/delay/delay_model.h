@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <stdexcept>
+#include <unordered_map>
 
 namespace sta {
 
@@ -24,7 +25,11 @@ private:
 
 class LookupDelayModel : public DelayModel {
 public:
+    void add_gate_delay(const std::string& gate_type, double delay);
     double get_delay(const std::string& gate_type, const std::string& from_pin, const std::string& to_pin) const override;
+
+private:
+    std::unordered_map<std::string, double> delays_;
 };
 
 class SlewDelayModel : public DelayModel {

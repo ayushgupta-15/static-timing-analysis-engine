@@ -6,8 +6,15 @@ double FixedDelayModel::get_delay(const std::string& /*gate_type*/, const std::s
     return default_delay_;
 }
 
-double LookupDelayModel::get_delay(const std::string& /*gate_type*/, const std::string& /*from_pin*/, const std::string& /*to_pin*/) const {
-    // To be implemented in P2 (Technology Library)
+void LookupDelayModel::add_gate_delay(const std::string& gate_type, double delay) {
+    delays_[gate_type] = delay;
+}
+
+double LookupDelayModel::get_delay(const std::string& gate_type, const std::string& /*from_pin*/, const std::string& /*to_pin*/) const {
+    auto it = delays_.find(gate_type);
+    if (it != delays_.end()) {
+        return it->second;
+    }
     return 0.0;
 }
 
