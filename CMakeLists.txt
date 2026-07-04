@@ -23,6 +23,7 @@ set(STA_SOURCES
     src/delay/delay_model.cpp
     src/parser/techlib_parser.cpp
     src/parser/netlist_parser.cpp
+    src/analysis/topo_sort.cpp
 )
 
 include(FetchContent)

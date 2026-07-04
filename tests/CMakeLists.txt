@@ -16,6 +16,7 @@ add_executable(
   test_techlib_parser.cpp
   test_netlist_parser.cpp
   test_timing_graph_builder.cpp
+  test_topo_sort.cpp
 )
 
 target_link_libraries(
