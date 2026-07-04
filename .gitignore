@@ -1,0 +1,9 @@
+build/
+_deps/
+.cache/
+compile_commands.json
+*.o
+*.a
+*.so
+sta_engine
+sta_engine_tests
