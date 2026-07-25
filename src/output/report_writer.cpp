@@ -9,14 +9,21 @@ void ReportWriter::write_timing_report(const TimingAnalysis& analysis, const std
     std::ofstream out(filepath);
     if (!out.is_open()) return;
 
+    out << "====================================\n";
+    out << "Timing Report\n";
+    out << "====================================\n\n";
+
+    if (!analysis.is_valid()) {
+        out << "ANALYSIS FAILED - no valid timing result.\n";
+        out << "Reason: " << analysis.get_error_message() << "\n";
+        out.close();
+        return;
+    }
+
     const auto& path = analysis.get_critical_path();
     double worst_slack = path.empty() ? 0.0 : path.back()->get_slack();
     double crit_delay = path.empty() ? 0.0 : path.back()->get_arrival_time();
 
-    out << "====================================\n";
-    out << "Timing Report\n";
-    out << "====================================\n\n";
-    
     out << "Clock Period          : " << std::fixed << std::setprecision(3) << analysis.get_clock_period() << " ns\n";
     out << "Worst Slack           : " << std::fixed << std::setprecision(3) << worst_slack << " ns\n";
     out << "Critical Path Delay   : " << std::fixed << std::setprecision(3) << crit_delay << " ns\n\n";
@@ -59,6 +66,11 @@ void ReportWriter::write_timing_csv(const TimingAnalysis& analysis, const std::s
     if (!out.is_open()) return;
 
     out << "Node,AT,RT,Slack\n";
+    if (!analysis.is_valid()) {
+        out << "# ANALYSIS FAILED: " << analysis.get_error_message() << "\n";
+        out.close();
+        return;
+    }
     for (const auto& node_ptr : analysis.get_timing_graph()->get_nodes()) {
         Node* node = node_ptr.get();
         out << node->get_name() << ","
@@ -75,6 +87,11 @@ void ReportWriter::write_critical_path_csv(const TimingAnalysis& analysis, const
     if (!out.is_open()) return;
 
     out << "Node,AT,RT,Slack\n";
+    if (!analysis.is_valid()) {
+        out << "# ANALYSIS FAILED: " << analysis.get_error_message() << "\n";
+        out.close();
+        return;
+    }
     for (Node* node : analysis.get_critical_path()) {
         out << node->get_name() << ","
             << std::fixed << std::setprecision(3)
@@ -89,10 +106,18 @@ void ReportWriter::write_summary(const TimingAnalysis& analysis, const std::stri
     std::ofstream out(filepath);
     if (!out.is_open()) return;
 
+    out << "STA Summary\n";
+
+    if (!analysis.is_valid()) {
+        out << "Status: ERROR\n";
+        out << "Reason: " << analysis.get_error_message() << "\n";
+        out.close();
+        return;
+    }
+
     const auto& path = analysis.get_critical_path();
     double worst_slack = path.empty() ? 0.0 : path.back()->get_slack();
-    
-    out << "STA Summary\n";
+
     out << "Worst Slack: " << std::fixed << std::setprecision(3) << worst_slack << " ns\n";
     if (worst_slack >= 0) {
         out << "Status: MET\n";
@@ -105,10 +130,29 @@ void ReportWriter::write_summary(const TimingAnalysis& analysis, const std::stri
 void ReportWriter::write_dot_graph(const TimingAnalysis& analysis, const std::string& filepath) {
     std::ofstream out(filepath);
     if (!out.is_open()) return;
-    
+
     out << "digraph TimingGraph {\n";
     out << "  rankdir=LR;\n";
-    
+
+    if (!analysis.is_valid()) {
+        // No AT/RT to annotate with - analysis didn't get that far. Still
+        // emit the raw graph structure (if one was built) since that's
+        // genuinely useful for visually spotting e.g. a combinational loop.
+        out << "  label=\"ANALYSIS FAILED: " << analysis.get_error_message() << "\";\n";
+        const TimingGraph* tg = analysis.get_timing_graph();
+        if (tg) {
+            for (const auto& node_ptr : tg->get_nodes()) {
+                out << "  \"" << node_ptr->get_name() << "\";\n";
+            }
+            for (const auto& edge_ptr : tg->get_edges()) {
+                out << "  \"" << edge_ptr->get_from()->get_name() << "\" -> \"" << edge_ptr->get_to()->get_name() << "\";\n";
+            }
+        }
+        out << "}\n";
+        out.close();
+        return;
+    }
+
     for (const auto& node_ptr : analysis.get_timing_graph()->get_nodes()) {
         Node* node = node_ptr.get();
         std::string name = node->get_name();

@@ -15,7 +15,7 @@ double LookupDelayModel::get_delay(const std::string& gate_type, const std::stri
     if (it != delays_.end()) {
         return it->second;
     }
-    return 0.0;
+    throw std::runtime_error("No delay defined in technology library for gate type: " + gate_type);
 }
 
 double SlewDelayModel::get_delay(const std::string& /*gate_type*/, const std::string& /*from_pin*/, const std::string& /*to_pin*/) const {

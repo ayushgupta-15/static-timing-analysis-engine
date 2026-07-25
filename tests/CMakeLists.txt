@@ -19,6 +19,7 @@ add_executable(
   test_topo_sort.cpp
   test_arrival_time.cpp
   test_required_time.cpp
+  test_error_handling.cpp
 )
 
 target_link_libraries(

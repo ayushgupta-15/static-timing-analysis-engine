@@ -38,6 +38,12 @@ int main(int argc, char** argv) {
     sta::ReportWriter::write_summary(analysis, "summary.txt");
     sta::ReportWriter::write_dot_graph(analysis, "graph.dot");
 
+    if (!analysis.is_valid()) {
+        std::cerr << "Error: " << analysis.get_error_message() << "\n";
+        std::cerr << "Analysis failed. Reports reflect the error, not a valid timing result.\n";
+        return 1;
+    }
+
     std::cout << "Analysis complete. Reports generated.\n";
     return 0;
 }

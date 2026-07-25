@@ -24,3 +24,14 @@ jobs:
 
     - name: Run Tests
       run: cd build && ctest --output-on-failure
+
+    - name: Cross-validate against OpenSTA (best-effort)
+      # OpenSTA isn't in every Ubuntu mirror/release, so this doesn't gate
+      # the build - if it's unavailable, that's noted and skipped rather
+      # than failing CI. If it IS available, a mismatch DOES fail the job.
+      run: |
+        if sudo apt-get install -y opensta; then
+          python3 scripts/cross_validate_opensta.py build/sta_engine
+        else
+          echo "OpenSTA not available on this runner; skipping cross-validation (see README)."
+        fi

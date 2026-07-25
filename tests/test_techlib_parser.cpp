@@ -19,7 +19,7 @@ TEST(TechLibParserTest, ParseValidJSON) {
 
     EXPECT_DOUBLE_EQ(model->get_delay("INV", "", ""), 0.05);
     EXPECT_DOUBLE_EQ(model->get_delay("NAND2", "", ""), 0.12);
-    EXPECT_DOUBLE_EQ(model->get_delay("NOR2", "", ""), 0.0); // Not found
+    EXPECT_THROW(model->get_delay("NOR2", "", ""), std::runtime_error); // Not found - must fail loudly, not silently return 0
 
     // Cleanup
     std::remove(filename.c_str());

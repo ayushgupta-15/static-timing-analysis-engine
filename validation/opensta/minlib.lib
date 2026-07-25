@@ -1,0 +1,109 @@
+library(minlib) {
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  capacitive_load_unit(1, pf);
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  pulling_resistance_unit : "1kohm";
+  leakage_power_unit : "1nW";
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  input_threshold_pct_rise : 50;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_rise : 50;
+  output_threshold_pct_fall : 50;
+  nom_process : 1;
+  nom_temperature : 25;
+  nom_voltage : 1.0;
+
+  lu_table_template(delay_template) {
+    variable_1 : input_net_transition;
+    variable_2 : total_output_net_capacitance;
+    index_1("0.01, 0.02");
+    index_2("0.01, 0.02");
+  }
+
+  lu_table_template(constraint_template) {
+    variable_1 : constrained_pin_transition;
+    variable_2 : related_pin_transition;
+    index_1("0.01, 0.02");
+    index_2("0.01, 0.02");
+  }
+
+  cell(INV) {
+    area : 1;
+    pin(A) { direction : input; capacitance : 0.001; }
+    pin(Y) {
+      direction : output;
+      function : "!A";
+      timing() {
+        related_pin : "A";
+        timing_sense : negative_unate;
+        cell_rise(delay_template) { values("0.05, 0.05", "0.05, 0.05"); }
+        cell_fall(delay_template) { values("0.05, 0.05", "0.05, 0.05"); }
+        rise_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+        fall_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+      }
+    }
+  }
+
+  cell(NAND2) {
+    area : 1;
+    pin(A) { direction : input; capacitance : 0.001; }
+    pin(B) { direction : input; capacitance : 0.001; }
+    pin(Y) {
+      direction : output;
+      function : "!(A*B)";
+      timing() {
+        related_pin : "A";
+        timing_sense : positive_unate;
+        cell_rise(delay_template) { values("0.12, 0.12", "0.12, 0.12"); }
+        cell_fall(delay_template) { values("0.12, 0.12", "0.12, 0.12"); }
+        rise_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+        fall_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+      }
+      timing() {
+        related_pin : "B";
+        timing_sense : positive_unate;
+        cell_rise(delay_template) { values("0.12, 0.12", "0.12, 0.12"); }
+        cell_fall(delay_template) { values("0.12, 0.12", "0.12, 0.12"); }
+        rise_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+        fall_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+      }
+    }
+  }
+
+  cell(DFF) {
+    area : 1;
+    ff(IQ, IQN) {
+      next_state : "D";
+      clocked_on : "CLK";
+    }
+    pin(CLK) { direction : input; clock : true; capacitance : 0.001; }
+    pin(D) {
+      direction : input;
+      capacitance : 0.001;
+      timing() {
+        related_pin : "CLK";
+        timing_type : setup_rising;
+        rise_constraint(constraint_template) { values("0.0, 0.0", "0.0, 0.0"); }
+        fall_constraint(constraint_template) { values("0.0, 0.0", "0.0, 0.0"); }
+      }
+    }
+    pin(Q) {
+      direction : output;
+      function : "IQ";
+      timing() {
+        related_pin : "CLK";
+        timing_sense : non_unate;
+        timing_type : rising_edge;
+        cell_rise(delay_template) { values("0.0, 0.0", "0.0, 0.0"); }
+        cell_fall(delay_template) { values("0.0, 0.0", "0.0, 0.0"); }
+        rise_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+        fall_transition(delay_template) { values("0.01, 0.01", "0.01, 0.01"); }
+      }
+    }
+  }
+}
